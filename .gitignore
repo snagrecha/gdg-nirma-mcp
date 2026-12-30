@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+# Your semester, the class board and everyone's sign-ins. Never upload these.
+*.db
+*.ics

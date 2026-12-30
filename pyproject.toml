@@ -1,0 +1,21 @@
+[project]
+name = "campus-assistant"
+version = "1.0.0"
+description = "Two MCP servers for college life, and a small AI agent built from scratch"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=3.12,<4",
+    "httpx2>=2.18,<3",
+    "mcp>=2.4,<3",
+    "python-dotenv>=1.2",
+]
+
+[dependency-groups]
+dev = ["pytest>=9"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

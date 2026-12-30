@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "my-semester": {
+      "command": "uv",
+      "args": ["--directory", "/path/to/repo",
+               "run", "my_semester/server.py"]
+    },
+    "class-board": {
+      "serverUrl": "http://localhost:8000/mcp",
+      "disabled": true
+    },
+    "deepwiki": {
+      "serverUrl": "https://mcp.deepwiki.com/mcp"
+    },
+    "internships": {
+      "serverUrl": "https://mcp.himalayas.app/mcp",
+      "enabledTools": ["search_jobs"]
+    }
+  }
+}
