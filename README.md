@@ -1,5 +1,7 @@
 # Campus Assistant
 
+[![AI Agents & MCP, the title slide of the talk](images/talk-cover.png)](https://gdgnirma.sneh.one)
+
 Two MCP servers for college life. Connect them to an AI app such as the ChatGPT desktop app or Google Antigravity, then ask questions like "Can I skip Friday's classes?"
 
 | | `my_semester` | `class_board` |
@@ -16,7 +18,9 @@ There are two smaller things to learn from:
 
 All the sample data is invented.
 
-The slides from the talk are at [gdgnirma.sneh.one](https://gdgnirma.sneh.one).
+The slides from the talk are at [gdgnirma.sneh.one](https://gdgnirma.sneh.one). This one shows what happens when you connect both servers and Swiggy, then ask one question:
+
+![A Friday plan. Attendance says Maths is safe to skip, the class board says Assignment 3 is handed in on paper in Computer Networks, and Swiggy finds dinner under ₹300.](images/friday-plan.png)
 
 ## Set up
 
