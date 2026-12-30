@@ -1,0 +1,13 @@
+# Copy the parts you want into ~/.codex/config.toml, which the ChatGPT desktop app reads.
+# On Windows, use forward slashes in the path: C:/Users/you/gdg-nirma-mcp
+
+[mcp_servers.my-semester]
+command = "uv"
+args = ["--directory", "/path/to/repo", "run", "my_semester/server.py"]
+
+[mcp_servers.class-board]
+url = "http://localhost:8000/mcp"
+enabled = false
+
+[mcp_servers.deepwiki]
+url = "https://mcp.deepwiki.com/mcp"

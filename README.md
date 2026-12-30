@@ -1,6 +1,6 @@
 # Campus Assistant
 
-Two MCP servers for college life. Connect them to an AI app such as Google Antigravity, then ask questions like "Can I skip Friday's classes?"
+Two MCP servers for college life. Connect them to an AI app such as the ChatGPT desktop app or Google Antigravity, then ask questions like "Can I skip Friday's classes?"
 
 | | `my_semester` | `class_board` |
 |---|---|---|
@@ -31,13 +31,19 @@ The slides from the talk are at [gdgnirma.sneh.one](https://gdgnirma.sneh.one).
    No git? On the GitHub page, choose **Code > Download ZIP** and unzip it.
 3. Run `uv sync`. It downloads the packages now, so the first start is quick.
 
-You don't need an API key. Antigravity brings its own model.
+You don't need an API key. The app brings its own model.
 
 ## Use my-semester
 
-1. Open `antigravity/mcp_config.example.json`. Copy the servers you want into Antigravity's own config file, `~/.gemini/config/mcp_config.json`. If that file already lists servers, add these next to them.
+1. Copy the servers you want from the example file into your app's own config file. If that file already lists servers, add these next to them.
+
+   | App | Example to copy from | Your app's config file |
+   |---|---|---|
+   | ChatGPT desktop app (Codex) | `chatgpt/config.example.toml` | `~/.codex/config.toml` |
+   | Google Antigravity | `antigravity/mcp_config.example.json` | `~/.gemini/config/mcp_config.json` |
+
 2. Change `/path/to/repo` to the full path of this folder. On Windows, use forward slashes: `C:/Users/you/gdg-nirma-mcp`.
-3. Refresh the MCP servers in Antigravity (Plugins > Installed > MCP Servers).
+3. Restart the servers. In ChatGPT, that's under Settings > MCP servers. In Antigravity, it's under Plugins > Installed > MCP Servers.
 
 **To try it with an invented semester first,** add `"--demo"` after `"my_semester/server.py"` in the config:
 
@@ -83,18 +89,24 @@ Start it, and leave the terminal open:
 uv run class_board/server.py --demo
 ```
 
-In Antigravity's config, remove the `"disabled"` line from `class-board`. Refresh the MCP servers, choose **Authenticate** next to `class-board`, and sign in as one of two invented people:
+In your app's config, remove the `enabled = false` or `"disabled"` line from `class-board`. Restart the MCP servers, choose **Authenticate** next to `class-board`, and sign in as one of two invented people:
 
 1. **Asha is a student.** Ask "What's due this week?", then "Move Assignment 3 to Monday". The server refuses the second one, whatever the model says.
 2. **Ravi is the class rep.** Restart the server, which signs everyone out. Sign in as Ravi and try again. Now it works.
 
-**If the sign-in page doesn't open,** send a token yourself. This works only with `--demo`:
+**If the sign-in page doesn't open,** send a token yourself. This works only with `--demo`. In Antigravity:
 
 ```json
 "class-board": {
   "serverUrl": "http://localhost:8000/mcp",
   "headers": { "Authorization": "Bearer demo-asha" }
 }
+```
+
+In ChatGPT, add this line under `[mcp_servers.class-board]`:
+
+```toml
+http_headers = { Authorization = "Bearer demo-asha" }
 ```
 
 Use `demo-ravi` to be the class rep.
@@ -111,7 +123,7 @@ Next, try [exercises.md](exercises.md).
 
 ## Optional: build the agent too
 
-Antigravity is an agent: a model, some tools and a loop. These three files build a small one, so you can see how it works. They talk to Gemini directly, so they need a key.
+The app you've been using is an agent: a model, some tools and a loop. These three files build a small one, so you can see how it works. They talk to Gemini directly, so they need a key.
 
 1. Get a free Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
 2. Copy `.env.example` to a new file called `.env`, and paste your key after `GEMINI_API_KEY=`.
@@ -133,10 +145,11 @@ uv run agent_from_scratch/03_mcp_agent.py --server https://mcp.deepwiki.com/mcp 
 
 ## Other people's servers
 
-The example config has two:
+The example configs have these:
 
 - **DeepWiki** answers questions about public GitHub repos. It needs no sign-in.
-- **Himalayas** is a site for remote jobs. Ask it for "3 remote software internships open to students in India". It needs no sign-in to search. It offers many tools, so `"enabledTools"` switches on only the job search. Some listings are old, so check that a post is still open.
+- **Himalayas** (in the Antigravity example) is a site for remote jobs. Ask it for "3 remote software internships open to students in India". It needs no sign-in to search. It offers many tools, so `"enabledTools"` switches on only the job search. Some listings are old, so check that a post is still open.
+- **Swiggy Food** needs no config in ChatGPT: switch it on in the plugin list and sign in with your own account. It can place real cash-on-delivery orders that can't be cancelled, so read every request before you allow it.
 
 Only connect to servers you trust. What a server sends back goes straight to the model.
 
@@ -144,7 +157,7 @@ Only connect to servers you trust. What a server sends back goes straight to the
 
 | What you see | What to do |
 |---|---|
-| Antigravity can't start `my-semester` | Check the path in the config, and run `uv sync` once. If it still fails, replace `"uv"` with the full path that `which uv` (Windows: `where uv`) prints. |
+| The app can't start `my-semester` | Check the path in the config, and run `uv sync` once. If it still fails, replace `"uv"` with the full path that `which uv` (Windows: `where uv`) prints. |
 | `uv: command not found` | Close the terminal and open a new one. |
 | The assistant does the maths itself | Say "use my-semester". |
 | `Something is already running on port 8000` | Stop the other program, or add `--port 8001` and change the address in the config too. |
@@ -168,5 +181,6 @@ Only connect to servers you trust. What a server sends back goes straight to the
 - [MCP documentation](https://modelcontextprotocol.io)
 - [MCP Python SDK](https://py.sdk.modelcontextprotocol.io)
 - [How sign-in works in MCP](https://modelcontextprotocol.io/specification/latest/basic/authorization)
+- [MCP in the ChatGPT desktop app and Codex](https://learn.chatgpt.com/docs/extend/mcp)
 - [MCP in Antigravity](https://antigravity.google/docs/mcp)
 - [Gemini function calling](https://ai.google.dev/gemini-api/docs/function-calling)

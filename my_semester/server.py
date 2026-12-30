@@ -15,6 +15,7 @@ import semester
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context, Elicit, Resolve
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
 Day = Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -24,6 +25,9 @@ mcp = MCPServer(
     instructions="The student's own semester. Dates are YYYY-MM-DD and times are 24-hour HH:MM. "
                  "Do the attendance and marks maths with these tools, not in your head.",
 )
+
+# Tells the app that a tool changes nothing. An app can then skip asking the student before it runs.
+ONLY_READS = ToolAnnotations(read_only_hint=True)
 
 
 def helpful(work, *args, **kwargs):
@@ -51,7 +55,7 @@ def add_classes(classes: list[ClassTime], replace_timetable: bool = False) -> st
     return f"Saved {added} new classes. The timetable now has {len(semester.timetable())} classes a week."
 
 
-@mcp.tool()
+@mcp.tool(annotations=ONLY_READS)
 def my_classes(day: Day | None = None) -> list[dict]:
     """The weekly timetable, for one day or the whole week."""
     return semester.timetable(day)
@@ -76,13 +80,13 @@ def mark_attendance(status: Literal["missed", "cancelled", "attended", "extra"],
     return f"Marked as {status} on {day:%A, %d %B}: {', '.join(marked)}."
 
 
-@mcp.tool()
+@mcp.tool(annotations=ONLY_READS)
 def my_attendance() -> list[dict]:
     """Attendance in every subject, with how many classes in a row the student can still miss, or must attend."""
     return semester.attendance()
 
 
-@mcp.tool()
+@mcp.tool(annotations=ONLY_READS)
 def can_i_skip(day: date) -> list[dict] | str:
     """Check each class on a day: would missing it take the student below the attendance limit?
     It only knows about attendance. Check for tests and submissions too, if you have a tool for that."""
@@ -105,7 +109,7 @@ def add_marks(subject: str, exam: str, scored: float, out_of: float, weight: flo
     return f"Saved: {scored:g} of {out_of:g} in the {subject} {exam}."
 
 
-@mcp.tool()
+@mcp.tool(annotations=ONLY_READS)
 def marks_needed(subject: str, target: float) -> dict:
     """How many of the remaining marks the student needs to finish a subject with a target score out of 100."""
     return helpful(semester.marks_needed, subject, target)
@@ -119,7 +123,7 @@ def add_todo(title: str, due: date | None = None) -> str:
     return f"Saved as number {semester.add_todo(title, due)}: {title}"
 
 
-@mcp.tool()
+@mcp.tool(annotations=ONLY_READS)
 def my_todos() -> list[dict]:
     """The student's unfinished to-dos, soonest first."""
     return semester.todos()

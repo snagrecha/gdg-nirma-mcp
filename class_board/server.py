@@ -21,6 +21,7 @@ from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, RevocationOptions
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
+from mcp.types import ToolAnnotations
 
 from login import READ, WRITE, Login, message
 
@@ -133,13 +134,16 @@ def rep_only() -> None:
 
 # ---------- tools for everyone in the class ----------
 
-@mcp.tool()
+# Tells the app that a tool changes nothing. An app can then skip asking the student before it runs.
+ONLY_READS = ToolAnnotations(read_only_hint=True)
+
+@mcp.tool(annotations=ONLY_READS)
 def who_am_i() -> dict:
     """Who is signed in to the class board, and whether they can change it."""
     return {"name": person(), "role": find_role(person()), "can_change_the_board": WRITE in get_access_token().scopes}
 
 
-@mcp.tool()
+@mcp.tool(annotations=ONLY_READS)
 def class_deadlines(days: int = 14) -> list[dict]:
     """The class's assignments, tests and submissions due in the next few days."""
     today = date.today()
@@ -149,14 +153,14 @@ def class_deadlines(days: int = 14) -> list[dict]:
     return [show(row) for row in rows]
 
 
-@mcp.tool()
+@mcp.tool(annotations=ONLY_READS)
 def class_notices() -> list[dict]:
     """The latest notices for the class, newest first."""
     with board() as db:
         return [show(r) for r in db.execute("SELECT * FROM items WHERE kind = 'notice' ORDER BY id DESC LIMIT 20")]
 
 
-@mcp.tool()
+@mcp.tool(annotations=ONLY_READS)
 def class_notes(subject: str = "") -> list[dict]:
     """Links to shared notes and past papers, for one subject or for all of them."""
     with board() as db:
